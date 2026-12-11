@@ -1,0 +1,75 @@
+name: Bug report
+description: Something is broken in the firmware, simulator, tooling, or docs
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please remove any Wi-Fi
+        passwords, MQTT credentials, or personal data from logs before posting.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Firmware
+        - Simulator / dashboard
+        - Tooling
+        - Documentation
+        - Hardware
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: Target or version
+      description: PlatformIO env, firmware version, or commit SHA
+      placeholder: "counter_node @ 2.0.0 / 862b95d"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Serial output, browser console, or `pio run` output
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Board, sensors, power, and wiring if relevant
+      placeholder: "ESP32 DevKitC, 2x VL53L1X, 5 V 2 A supply"
+    validations:
+      required: false
