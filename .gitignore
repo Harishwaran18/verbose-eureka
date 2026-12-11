@@ -1,0 +1,44 @@
+# --- PlatformIO / firmware ---
+.pio/
+.pioenvs/
+.piolibdeps/
+firmware/.pio/
+firmware/.vscode/
+*.bin
+*.elf
+*.map
+firmware/secrets.h
+firmware/src/*/secrets.h
+firmware/lib/hci_core/include/secrets.h
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Local runtime ---
+*.log
+.agent_tmp/
+tmp/
+dist/
+
+# Site secrets (copy from secrets.h.example)
+firmware/include/secrets.h

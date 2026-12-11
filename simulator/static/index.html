@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdieNet - live museum presence</title>
+<meta name="description" content="Live ESP32 museum presence simulation: people counter, birdie attractor and tempo indicator.">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M8 21c4-1 6-4 7-8 2 4 4 6 9 7-3 3-6 4-9 4s-5-1-7-3z' fill='%2322d3ee'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">◈</div>
+    <div>
+      <h1>BirdieNet</h1>
+      <p>ESP32 presence lab <span class="sep">/</span> <span id="site">live monitoring</span></p>
+    </div>
+  </div>
+
+  <div class="clockbox">
+    <span id="date">--</span>
+    <strong id="clock">--:--:--</strong>
+    <span class="live"><i id="conn" class="dot"></i><span id="connText">connecting</span></span>
+  </div>
+
+  <div class="controls">
+    <button id="pause" class="btn" title="Pause or resume the simulation">Pause</button>
+    <div class="seg" id="speed" role="group" aria-label="Simulation speed">
+      <button data-speed="1">1×</button>
+      <button data-speed="10" class="on">10×</button>
+      <button data-speed="60">60×</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <article class="kpi">
+      <span class="label">People in the gallery</span>
+      <b id="kpiOccupancy">0</b>
+      <span class="sub" id="kpiOccupancySub">net count from 3 nodes</span>
+    </article>
+    <article class="kpi">
+      <span class="label">Flow</span>
+      <b id="kpiRate">0</b>
+      <span class="sub">crossings per minute</span>
+    </article>
+    <article class="kpi">
+      <span class="label">Birdie</span>
+      <b id="kpiBirdie" class="state">quiet</b>
+      <span class="sub" id="kpiBirdieSub">waiting for 2 quiet minutes</span>
+    </article>
+    <article class="kpi">
+      <span class="label">Tempo</span>
+      <b id="kpiTempo">0</b>
+      <span class="sub" id="kpiTempoSub">slow</span>
+    </article>
+  </section>
+
+  <section class="grid">
+    <div class="col col-main">
+      <article class="card chart-card">
+        <header class="card-head">
+          <div>
+            <h2>Occupancy over time</h2>
+            <p>Live from the ESP-NOW node table</p>
+          </div>
+          <div class="legend"><span class="sw occupancy"></span>people <span class="sw tempo"></span>tempo</div>
+        </header>
+        <div class="chart-wrap">
+          <canvas id="chart" aria-label="Occupancy chart"></canvas>
+          <div class="chart-empty" id="chartEmpty">collecting samples…</div>
+        </div>
+        <footer class="chart-foot">
+          <label for="arrival">Visitor arrival rate <output id="arrivalOut">5</output> / min / zone</label>
+          <input id="arrival" type="range" min="0" max="30" step="1" value="5">
+          <div class="quick">
+            <button class="btn small" data-inject="1">+1 visitor</button>
+            <button class="btn small" data-inject="5">+5 visitors</button>
+            <button class="btn small ghost" id="discover">Discover</button>
+            <button class="btn small ghost" id="count">Count</button>
+            <button class="btn small ghost" id="reset">Reset</button>
+          </div>
+        </footer>
+      </article>
+
+      <div class="node-grid" id="nodes"></div>
+    </div>
+
+    <aside class="col col-side">
+      <article class="card birdie-card">
+        <header class="card-head">
+          <div>
+            <h2>Birdie attractor</h2>
+            <p>PIR + MP3 · 2 min quiet → 10 min song</p>
+          </div>
+          <span class="pill" id="birdiePill">quiet</span>
+        </header>
+        <div class="birdie-visual">
+          <div class="bird" id="bird" aria-hidden="true">
+            <span class="wing left"></span><span class="wing right"></span><span class="body"></span>
+          </div>
+          <div class="birdie-copy">
+            <strong id="birdieTitle">Listening for visitors</strong>
+            <span id="birdieDetail">No motion for 0 s</span>
+          </div>
+        </div>
+        <div class="meter"><span id="birdieMeter"></span></div>
+        <div class="stat-row">
+          <div><b id="birdieTriggers">0</b><span>triggers</span></div>
+          <div><b id="birdieBuckets">0</b><span>buckets logged</span></div>
+          <div><b id="birdieSong">0s</b><span>song time</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn small" id="birdieMotion">Inject motion</button>
+          <button class="btn small ghost" id="birdieSing">Force song</button>
+        </div>
+      </article>
+
+      <article class="card tempo-card">
+        <header class="card-head">
+          <div>
+            <h2>Tempo indicator</h2>
+            <p>PIR envelope · 6 regions · slope score</p>
+          </div>
+          <span class="pill" id="tempoPill">slow</span>
+        </header>
+        <div class="tempo-bars" id="tempoBars">
+          <div class="tbar"><span>slowH</span><i></i><b>0</b></div>
+          <div class="tbar"><span>midH</span><i></i><b>0</b></div>
+          <div class="tbar"><span>fastH</span><i></i><b>0</b></div>
+          <div class="tbar"><span>fastL</span><i></i><b>0</b></div>
+          <div class="tbar"><span>midL</span><i></i><b>0</b></div>
+          <div class="tbar"><span>slowL</span><i></i><b>0</b></div>
+        </div>
+        <div class="score-row">
+          <div class="score-ring"><b id="tempoScore">0</b><span>score</span></div>
+          <p id="tempoHint">Slow movement in front of the art.</p>
+        </div>
+      </article>
+
+      <article class="card frame-card">
+        <header class="card-head">
+          <div>
+            <h2>Live ESP-NOW frame</h2>
+            <p>The frame currently on the air</p>
+          </div>
+        </header>
+        <div class="frame-body" id="frameV2">
+          <div class="bytes" id="v2Bytes"></div>
+          <div class="decoded" id="v2Decoded"></div>
+          <p class="note">22 bytes · versioned header · CRC-16/CCITT · 16-bit fields · epoch clock</p>
+        </div>
+      </article>
+
+      <article class="card events-card">
+        <header class="card-head"><div><h2>Event log</h2><p>Latest activity</p></div></header>
+        <ul id="events"></ul>
+      </article>
+    </aside>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>BirdieNet · real-time presence monitoring · MIT licensed · designed and built by Harishwaran</span>
+  <span>presence, not people — no cameras, no identity</span>
+</footer>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>

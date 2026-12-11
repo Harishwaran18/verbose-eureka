@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest a sensor, protocol change, or dashboard improvement
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        BirdieNet measures presence, not people. Proposals that add cameras,
+        microphones, or identity tracking will be declined.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What visitor, curator, or researcher need is not met today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? Include the device, topic, or file if you can.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Firmware
+        - Protocol
+        - Simulator / dashboard
+        - Tooling
+        - Documentation
+        - Hardware
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This proposal does not collect identity or raw sensor streams from visitors
+          required: true

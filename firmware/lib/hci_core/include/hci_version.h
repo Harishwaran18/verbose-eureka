@@ -1,0 +1,6 @@
+#pragma once
+
+#define HCI_VERSION_MAJOR 2
+#define HCI_VERSION_MINOR 0
+#define HCI_VERSION_PATCH 0
+#define HCI_VERSION_STRING "2.0.0"

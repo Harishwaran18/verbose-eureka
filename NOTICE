@@ -1,0 +1,11 @@
+BirdieNet
+=========
+
+Copyright (c) 2026 Harishwaran and BirdieNet contributors.
+
+BirdieNet is a real-time presence monitoring system for museums and galleries.
+It is released under the MIT License (see LICENSE).
+
+Third-party libraries (ArduinoJson, PubSubClient, DFRobotDFPlayerMini, Pololu
+VL53L1X) retain their own licenses. See firmware/platformio.ini and the
+upstream projects for details.
