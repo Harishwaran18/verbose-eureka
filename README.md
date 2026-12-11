@@ -1,4 +1,4 @@
-# BirdieNet
+# Falcon
 
 **Real-time presence monitoring for museums and galleries.**
 
